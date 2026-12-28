@@ -1,0 +1,576 @@
+/* Matjar — store front demo
+   Plain JavaScript: state in localStorage, hash routing, no dependencies. */
+
+const STORAGE_KEY = 'matjar.v1';
+const SHIPPING_FLAT = 6.5;
+const FREE_SHIPPING_AT = 75;
+
+const PRODUCTS = [
+  { id: 'mug-terra', name: 'Terra Stone Mug', category: 'Kitchen', price: 18, oldPrice: 24, rating: 4.6,
+    blurb: 'Hand-glazed stoneware mug, 350 ml. Keeps coffee warm a little longer than it should.',
+    specs: { Material: 'Stoneware', Volume: '350 ml', Care: 'Dishwasher safe' }, palette: ['#c9a27a', '#8a5a3b'] },
+  { id: 'lamp-halo', name: 'Halo Desk Lamp', category: 'Lighting', price: 64, rating: 4.4,
+    blurb: 'Warm dimmable light in a slim arm that folds flat. Three brightness steps, USB-C powered.',
+    specs: { Power: 'USB-C, 5 W', Height: '38 cm', Finish: 'Powder-coated steel' }, palette: ['#f0d9a8', '#b4813a'] },
+  { id: 'bag-canvas', name: 'Field Canvas Tote', category: 'Bags', price: 39, rating: 4.8,
+    blurb: 'Waxed canvas tote with a reinforced base and one inside pocket. Carries a laptop and a market run.',
+    specs: { Material: 'Waxed canvas', Capacity: '18 L', Strap: 'Adjustable webbing' }, palette: ['#8f9c7a', '#4c5540'] },
+  { id: 'headphones-drift', name: 'Drift Headphones', category: 'Audio', price: 129, oldPrice: 159, rating: 4.5,
+    blurb: 'Closed-back over-ear headphones with a flat, honest sound and 30 hours of battery.',
+    specs: { Driver: '40 mm', Battery: '30 h', Weight: '245 g' }, palette: ['#5d6470', '#252a33'] },
+  { id: 'bottle-steel', name: 'Steel Day Bottle', category: 'Kitchen', price: 26, rating: 4.3,
+    blurb: 'Double-walled bottle, 600 ml, with a lid that opens one-handed. Cold for 24 hours.',
+    specs: { Material: '18/8 stainless', Volume: '600 ml', Lid: 'Leak-proof' }, palette: ['#9fb6c4', '#3f5a6b'] },
+  { id: 'notebook-grid', name: 'Grid Notebook A5', category: 'Stationery', price: 12, rating: 4.7,
+    blurb: '96 pages of 5 mm grid on cream paper, stitched flat so it opens without a fight.',
+    specs: { Size: 'A5', Pages: '96', Binding: 'Section stitched' }, palette: ['#e8dcc0', '#a68b5b'] },
+  { id: 'watch-slate', name: 'Slate Field Watch', category: 'Wearables', price: 149, rating: 4.2,
+    blurb: 'Quartz movement, 38 mm brushed case, canvas strap. Water resistant to 50 m.',
+    specs: { Case: '38 mm steel', Movement: 'Quartz', Water: '5 ATM' }, palette: ['#6f7783', '#2b303a'] },
+  { id: 'tray-oak', name: 'Oak Catch Tray', category: 'Home', price: 32, rating: 4.1,
+    blurb: 'Solid oak tray for keys, coins and the small things that wander. 22 cm across.',
+    specs: { Material: 'Solid oak', Width: '22 cm', Finish: 'Hard wax oil' }, palette: ['#d8b98d', '#96663c'] },
+  { id: 'speaker-pebble', name: 'Pebble Speaker', category: 'Audio', price: 89, rating: 4.0,
+    blurb: 'A small room speaker with a wide sound and a single dial. Bluetooth 5.3, 12 hour battery.',
+    specs: { Bluetooth: '5.3', Battery: '12 h', Output: '10 W' }, palette: ['#b7b1a6', '#5f5a52'] },
+  { id: 'keys-organizer', name: 'Brass Key Ring', category: 'Wearables', price: 15, rating: 4.6,
+    blurb: 'Solid brass ring with a quick-release clip. Ages into a dull gold with use.',
+    specs: { Material: 'Solid brass', Diameter: '3 cm', Weight: '18 g' }, palette: ['#e0c07a', '#9a7327'] },
+  { id: 'pen-fineliner', name: 'Fineliner Set', category: 'Stationery', price: 9, rating: 4.4,
+    blurb: 'Four fineliners, 0.4 mm, water-based ink that does not bleed through thin paper.',
+    specs: { Tip: '0.4 mm', Colours: '4', Ink: 'Water-based' }, palette: ['#c8b6d8', '#6b4f86'] },
+  { id: 'cushion-linen', name: 'Linen Cushion', category: 'Home', price: 42, rating: 4.2,
+    blurb: 'Washed linen cover, 45 cm, with a feather insert. Gets softer with every wash.',
+    specs: { Size: '45 × 45 cm', Cover: 'Washed linen', Insert: 'Feather' }, palette: ['#d9c9bd', '#8d6f5f'] },
+  { id: 'charger-puck', name: 'Puck Wireless Charger', category: 'Audio', price: 34, rating: 3.9,
+    blurb: '15 W magnetic charging puck with a braided cable. Sits flat, stays put.',
+    specs: { Output: '15 W', Cable: '1.5 m braided', Input: 'USB-C' }, palette: ['#aab3bd', '#3d4650'] },
+  { id: 'backpack-roam', name: 'Roam Daypack', category: 'Bags', price: 78, oldPrice: 95, rating: 4.5,
+    blurb: '16 litre daypack with a padded laptop sleeve and a roll top that keeps rain out.',
+    specs: { Volume: '16 L', Laptop: 'Up to 14"', Material: 'Recycled ripstop' }, palette: ['#7d8f99', '#33434d'] },
+  { id: 'candle-cedar', name: 'Cedar Candle', category: 'Home', price: 22, rating: 4.3,
+    blurb: 'Soy wax candle with cedar and a little smoke. Burns clean for about 40 hours.',
+    specs: { Wax: 'Soy', Burn: '40 h', Scent: 'Cedar, smoke' }, palette: ['#e6d3b3', '#a87f45'] }
+];
+
+const CATEGORIES = ['All', ...new Set(PRODUCTS.map(p => p.category))];
+
+const state = {
+  cart: [],
+  orders: [],
+  filter: { q: '', category: 'All', sort: 'featured' }
+};
+
+const el = id => document.getElementById(id);
+const money = n => '$' + n.toFixed(2);
+const findProduct = id => PRODUCTS.find(p => p.id === id);
+
+/* ---------- Placeholder artwork: inline SVG data URIs, no external files ---------- */
+
+function art(p, index) {
+  const [light, dark] = p.palette;
+  const seed = index % 3;
+  const shapes = [
+    `<circle cx="200" cy="150" r="86" fill="${dark}" opacity=".92"/>
+     <rect x="86" y="196" width="228" height="10" rx="5" fill="${light}" opacity=".8"/>`,
+    `<rect x="96" y="70" width="208" height="150" rx="16" fill="${dark}" opacity=".9"/>
+     <rect x="120" y="96" width="86" height="12" rx="6" fill="${light}" opacity=".85"/>
+     <circle cx="268" cy="186" r="26" fill="${light}" opacity=".7"/>`,
+    `<path d="M110 220 L200 60 L290 220 Z" fill="${dark}" opacity=".9"/>
+     <circle cx="200" cy="150" r="34" fill="${light}" opacity=".8"/>`
+  ][seed];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${light}" stop-opacity=".55"/>
+      <stop offset="1" stop-color="${light}" stop-opacity=".15"/>
+    </linearGradient></defs>
+    <rect width="400" height="300" fill="url(#g)"/>${shapes}
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+/* ---------- Persistence ---------- */
+
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    if (Array.isArray(saved.cart)) state.cart = saved.cart.filter(l => findProduct(l.id));
+    if (Array.isArray(saved.orders)) state.orders = saved.orders;
+  } catch (err) {
+    console.warn('Could not read saved state', err);
+  }
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ cart: state.cart, orders: state.orders }));
+}
+
+/* ---------- Money helpers ---------- */
+
+const subtotal = () => state.cart.reduce((sum, l) => sum + findProduct(l.id).price * l.qty, 0);
+const shipping = () => (state.cart.length === 0 || subtotal() >= FREE_SHIPPING_AT ? 0 : SHIPPING_FLAT);
+const total = () => subtotal() + shipping();
+
+/* ---------- Catalog ---------- */
+
+function visibleProducts() {
+  const q = state.filter.q.trim().toLowerCase();
+  let list = PRODUCTS.filter(p => {
+    const inCategory = state.filter.category === 'All' || p.category === state.filter.category;
+    const haystack = (p.name + ' ' + p.category + ' ' + p.blurb).toLowerCase();
+    return inCategory && (!q || haystack.includes(q));
+  });
+  const sorters = {
+    'price-asc': (a, b) => a.price - b.price,
+    'price-desc': (a, b) => b.price - a.price,
+    rating: (a, b) => b.rating - a.rating,
+    name: (a, b) => a.name.localeCompare(b.name)
+  };
+  if (sorters[state.filter.sort]) list = list.slice().sort(sorters[state.filter.sort]);
+  return list;
+}
+
+function renderChips() {
+  const box = el('categoryChips');
+  box.innerHTML = '';
+  CATEGORIES.forEach(cat => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.textContent = cat;
+    b.setAttribute('aria-pressed', String(state.filter.category === cat));
+    b.addEventListener('click', () => {
+      state.filter.category = cat;
+      renderChips();
+      renderGrid();
+    });
+    box.appendChild(b);
+  });
+}
+
+function renderGrid() {
+  const grid = el('productGrid');
+  const list = visibleProducts();
+  grid.innerHTML = '';
+  el('emptyState').hidden = list.length > 0;
+  el('resultLine').textContent = list.length
+    ? `${list.length} product${list.length === 1 ? '' : 's'}${state.filter.category === 'All' ? '' : ' in ' + state.filter.category}${state.filter.q ? ' matching "' + state.filter.q + '"' : ''}`
+    : 'No products match the current filters.';
+
+  list.forEach(p => {
+    const index = PRODUCTS.indexOf(p);
+    const li = document.createElement('li');
+    li.className = 'card product-card';
+    li.innerHTML = `
+      <a class="product-media" href="#/product/${p.id}" tabindex="-1" aria-hidden="true">
+        <img src="${art(p, index)}" alt="" width="400" height="300" loading="lazy">
+      </a>
+      <div class="product-body">
+        <span class="product-cat">${p.category}</span>
+        <h3 class="product-name"><a href="#/product/${p.id}">${p.name}</a></h3>
+        <p class="product-meta">
+          <span class="price">${money(p.price)}</span>
+          ${p.oldPrice ? `<span class="price-old">${money(p.oldPrice)}</span>` : ''}
+          <span class="rating"><span class="stars" aria-hidden="true">★</span> ${p.rating.toFixed(1)}</span>
+        </p>
+        <button class="add-btn" type="button" data-add="${p.id}">Add to cart</button>
+      </div>`;
+    grid.appendChild(li);
+  });
+}
+
+/* ---------- Product detail ---------- */
+
+function renderProduct(id) {
+  const p = findProduct(id);
+  const host = el('productDetail');
+  if (!p) {
+    host.innerHTML = `<div class="empty-state"><h2>That product is not here</h2><p><a href="#/">Back to the store</a></p></div>`;
+    return;
+  }
+  const index = PRODUCTS.indexOf(p);
+  el('crumbCategory').textContent = p.category;
+  const specs = Object.entries(p.specs).map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`).join('');
+  host.innerHTML = `
+    <div class="detail-media"><img src="${art(p, index)}" alt="${p.name} placeholder artwork" width="400" height="300"></div>
+    <div>
+      <h1 id="productTitle">${p.name}</h1>
+      <p class="product-cat">${p.category}</p>
+      <p class="detail-price">
+        <span class="price">${money(p.price)}</span>
+        ${p.oldPrice ? `<span class="price-old">${money(p.oldPrice)}</span>` : ''}
+        <span class="rating"><span class="stars" aria-hidden="true">★</span> ${p.rating.toFixed(1)} out of 5</span>
+      </p>
+      <p class="detail-desc">${p.blurb}</p>
+      <ul class="spec-list">${specs}</ul>
+      <div class="buy-row">
+        <button class="btn btn-primary" type="button" data-add="${p.id}">Add to cart — ${money(p.price)}</button>
+        <a class="btn" href="#/">Keep browsing</a>
+      </div>
+    </div>`;
+}
+
+/* ---------- Cart ---------- */
+
+function cartCount() {
+  return state.cart.reduce((n, l) => n + l.qty, 0);
+}
+
+function renderCartBadge() {
+  const n = cartCount();
+  const badge = el('cartCount');
+  badge.textContent = String(n);
+  badge.dataset.empty = String(n === 0);
+  el('cartOpen').setAttribute('aria-label', `Cart, ${n} item${n === 1 ? '' : 's'}`);
+}
+
+function renderCart() {
+  const body = el('cartBody');
+  const foot = el('cartFoot');
+  body.innerHTML = '';
+  if (state.cart.length === 0) {
+    body.innerHTML = `<p class="cart-empty">Your cart is empty.<br><a href="#/">Browse the store</a></p>`;
+    foot.hidden = true;
+    return;
+  }
+  foot.hidden = false;
+  state.cart.forEach(line => {
+    const p = findProduct(line.id);
+    const row = document.createElement('div');
+    row.className = 'cart-line';
+    row.innerHTML = `
+      <div class="cart-thumb"><img src="${art(p, PRODUCTS.indexOf(p))}" alt="" width="62" height="62"></div>
+      <div>
+        <p class="cart-name">${p.name}</p>
+        <p class="cart-unit">${money(p.price)} each</p>
+        <div class="qty">
+          <button type="button" data-qty="-1" data-id="${p.id}" aria-label="Decrease quantity of ${p.name}">−</button>
+          <output aria-label="Quantity of ${p.name}">${line.qty}</output>
+          <button type="button" data-qty="1" data-id="${p.id}" aria-label="Increase quantity of ${p.name}">+</button>
+        </div>
+      </div>
+      <div>
+        <p class="cart-line-total">${money(p.price * line.qty)}</p>
+        <button class="cart-remove" type="button" data-remove="${p.id}">Remove</button>
+      </div>`;
+    body.appendChild(row);
+  });
+
+  el('cartTotals').innerHTML = totalsMarkup();
+}
+
+function totalsMarkup() {
+  const ship = shipping();
+  return `
+    <div><dt>Subtotal</dt><dd>${money(subtotal())}</dd></div>
+    <div><dt>Shipping</dt><dd>${ship === 0 ? 'Free' : money(ship)}</dd></div>
+    <div class="grand"><dt>Total</dt><dd>${money(total())}</dd></div>`;
+}
+
+function addToCart(id, qty = 1) {
+  const line = state.cart.find(l => l.id === id);
+  if (line) line.qty = Math.min(99, line.qty + qty);
+  else state.cart.push({ id, qty });
+  save();
+  renderCartBadge();
+  renderCart();
+  announce(`${findProduct(id).name} added to cart. ${cartCount()} items in cart.`);
+}
+
+function changeQty(id, delta) {
+  const line = state.cart.find(l => l.id === id);
+  if (!line) return;
+  line.qty += delta;
+  if (line.qty < 1) state.cart = state.cart.filter(l => l.id !== id);
+  save();
+  renderCartBadge();
+  renderCart();
+}
+
+function removeLine(id) {
+  state.cart = state.cart.filter(l => l.id !== id);
+  save();
+  renderCartBadge();
+  renderCart();
+  announce('Item removed from cart.');
+}
+
+/* ---------- Live region ---------- */
+
+let announceTimer;
+function announce(message) {
+  let region = el('liveRegion');
+  if (!region) {
+    region = document.createElement('p');
+    region.id = 'liveRegion';
+    region.className = 'sr-only';
+    region.setAttribute('role', 'status');
+    region.setAttribute('aria-live', 'polite');
+    document.body.appendChild(region);
+  }
+  clearTimeout(announceTimer);
+  announceTimer = setTimeout(() => { region.textContent = message; }, 60);
+}
+
+/* ---------- Cart drawer ---------- */
+
+let lastFocused = null;
+
+function openCart() {
+  lastFocused = document.activeElement;
+  el('cartDrawer').hidden = false;
+  el('scrim').hidden = false;
+  el('cartOpen').setAttribute('aria-expanded', 'true');
+  document.body.style.overflow = 'hidden';
+  el('cartClose').focus();
+  document.addEventListener('keydown', onDrawerKey);
+}
+
+function closeCart() {
+  el('cartDrawer').hidden = true;
+  el('scrim').hidden = true;
+  el('cartOpen').setAttribute('aria-expanded', 'false');
+  document.body.style.overflow = '';
+  document.removeEventListener('keydown', onDrawerKey);
+  if (lastFocused) lastFocused.focus();
+}
+
+function onDrawerKey(event) {
+  const drawer = el('cartDrawer');
+  if (event.key === 'Escape') { closeCart(); return; }
+  if (event.key !== 'Tab') return;
+  const focusables = drawer.querySelectorAll('button, [href], input, select, textarea');
+  if (!focusables.length) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+}
+
+/* ---------- Checkout ---------- */
+
+const RULES = {
+  fullName: v => v.trim().length >= 2 || 'Enter your full name.',
+  email: v => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v.trim()) || 'Enter a valid email address.',
+  phone: v => /^[+\d][\d\s-]{6,}$/.test(v.trim()) || 'Enter a phone number with at least 7 digits.',
+  address: v => v.trim().length >= 5 || 'Enter the street and building.',
+  city: v => v.trim().length >= 2 || 'Enter your city.',
+  postcode: v => /^\d{4,6}$/.test(v.trim()) || 'Enter a 4 to 6 digit postal code.'
+};
+
+function validateField(input) {
+  const rule = RULES[input.name];
+  if (!rule) return true;
+  const result = rule(input.value);
+  const errorBox = el(input.id + '-error');
+  if (result === true) {
+    input.removeAttribute('aria-invalid');
+    if (errorBox) { errorBox.hidden = true; errorBox.textContent = ''; }
+    return true;
+  }
+  input.setAttribute('aria-invalid', 'true');
+  if (errorBox) { errorBox.hidden = false; errorBox.textContent = result; }
+  return false;
+}
+
+function renderCheckout() {
+  const list = el('summaryItems');
+  if (state.cart.length === 0) {
+    list.innerHTML = `<li><span>Your cart is empty.</span></li>`;
+    el('summaryTotals').innerHTML = '';
+    el('placeOrder').disabled = true;
+    return;
+  }
+  el('placeOrder').disabled = false;
+  list.innerHTML = state.cart.map(line => {
+    const p = findProduct(line.id);
+    return `<li><span>${p.name} <span class="q">× ${line.qty}</span></span><span>${money(p.price * line.qty)}</span></li>`;
+  }).join('');
+  el('summaryTotals').innerHTML = totalsMarkup();
+}
+
+function placeOrder(event) {
+  event.preventDefault();
+  const form = el('checkoutForm');
+  const inputs = [...form.querySelectorAll('input[required], textarea[name="notes"]')].filter(i => i.name !== 'payment');
+  let firstInvalid = null;
+  inputs.forEach(input => {
+    const ok = validateField(input);
+    if (!ok && !firstInvalid) firstInvalid = input;
+  });
+  const formError = el('formError');
+  if (state.cart.length === 0) {
+    formError.hidden = false;
+    formError.textContent = 'Your cart is empty, so there is nothing to order.';
+    return;
+  }
+  if (firstInvalid) {
+    formError.hidden = false;
+    formError.textContent = 'Please fix the highlighted fields.';
+    firstInvalid.focus();
+    return;
+  }
+  formError.hidden = true;
+
+  const data = new FormData(form);
+  const order = {
+    number: 'MJ-' + new Date().getFullYear() + '-' + String(1000 + state.orders.length + 1),
+    placedAt: new Date().toISOString(),
+    customer: {
+      name: data.get('fullName').trim(),
+      email: data.get('email').trim(),
+      phone: data.get('phone').trim(),
+      address: data.get('address').trim(),
+      city: data.get('city').trim(),
+      postcode: data.get('postcode').trim(),
+      notes: (data.get('notes') || '').trim(),
+      payment: data.get('payment')
+    },
+    items: state.cart.map(l => {
+      const p = findProduct(l.id);
+      return { id: p.id, name: p.name, price: p.price, qty: l.qty };
+    }),
+    subtotal: subtotal(),
+    shipping: shipping(),
+    total: total()
+  };
+  state.orders.unshift(order);
+  state.cart = [];
+  save();
+  form.reset();
+  renderCartBadge();
+  renderCart();
+  location.hash = '#/confirm/' + order.number;
+}
+
+/* ---------- Confirmation and orders ---------- */
+
+function renderConfirm(number) {
+  const order = state.orders.find(o => o.number === number) || state.orders[0];
+  const card = el('confirmCard');
+  if (!order) {
+    card.innerHTML = `<h1 id="confirmTitle">No order found</h1><p>Place an order to see it here.</p><a class="btn" href="#/">Back to the store</a>`;
+    return;
+  }
+  card.innerHTML = `
+    <div class="confirm-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7.5"/></svg></div>
+    <h1 id="confirmTitle">Order confirmed</h1>
+    <p>Thanks, ${order.customer.name.split(' ')[0]}. Your order number is</p>
+    <p class="order-no">${order.number}</p>
+    <p class="hint">A confirmation would go to ${order.customer.email}. Nothing is charged and nothing ships: this is a demo store.</p>
+    <ul class="confirm-items">
+      ${order.items.map(i => `<li><span>${i.name} × ${i.qty}</span><span>${money(i.price * i.qty)}</span></li>`).join('')}
+    </ul>
+    <dl class="totals">
+      <div><dt>Subtotal</dt><dd>${money(order.subtotal)}</dd></div>
+      <div><dt>Shipping</dt><dd>${order.shipping === 0 ? 'Free' : money(order.shipping)}</dd></div>
+      <div class="grand"><dt>Total</dt><dd>${money(order.total)}</dd></div>
+    </dl>
+    <p style="margin-top:1.2rem">
+      <a class="btn" href="#/orders">See my orders</a>
+      <a class="btn btn-primary" href="#/">Keep shopping</a>
+    </p>`;
+}
+
+function renderOrders() {
+  const host = el('ordersList');
+  if (state.orders.length === 0) {
+    host.innerHTML = `<div class="empty-state"><h2>No orders yet</h2><p>Place an order and it will show up here.</p><a class="btn btn-primary" href="#/">Go to the store</a></div>`;
+    return;
+  }
+  host.innerHTML = state.orders.map(o => `
+    <article class="card order-card">
+      <div class="order-head">
+        <span class="order-no">${o.number}</span>
+        <span class="hint">${new Date(o.placedAt).toLocaleString()} · ${o.items.reduce((n, i) => n + i.qty, 0)} items · ${money(o.total)}</span>
+      </div>
+      <ul>
+        ${o.items.map(i => `<li><span>${i.name} × ${i.qty}</span><span>${money(i.price * i.qty)}</span></li>`).join('')}
+      </ul>
+    </article>`).join('');
+}
+
+/* ---------- Routing ---------- */
+
+const VIEWS = ['catalog', 'product', 'checkout', 'confirm', 'orders'];
+
+function route() {
+  const hash = location.hash.replace(/^#\/?/, '');
+  const [name, param] = hash.split('/');
+  let view = 'catalog';
+  if (name === 'product' && param) { view = 'product'; renderProduct(param); }
+  else if (name === 'checkout') { view = 'checkout'; renderCheckout(); }
+  else if (name === 'confirm') { view = 'confirm'; renderConfirm(param); }
+  else if (name === 'orders') { view = 'orders'; renderOrders(); }
+
+  VIEWS.forEach(v => { el('view-' + v).hidden = v !== view; });
+  if (name !== 'checkout' && view !== 'checkout') el('placeOrder') && (el('placeOrder').disabled = false);
+  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  document.title = {
+    catalog: 'Matjar — Everyday Store',
+    product: (findProduct(param) ? findProduct(param).name : 'Product') + ' — Matjar',
+    checkout: 'Checkout — Matjar',
+    confirm: 'Order confirmed — Matjar',
+    orders: 'Your orders — Matjar'
+  }[view];
+}
+
+/* ---------- Wire up ---------- */
+
+function init() {
+  load();
+  renderChips();
+  renderGrid();
+  renderCartBadge();
+  renderCart();
+
+  el('searchInput').addEventListener('input', event => {
+    state.filter.q = event.target.value;
+    el('searchClear').hidden = state.filter.q.length === 0;
+    renderGrid();
+  });
+  el('searchForm').addEventListener('submit', e => e.preventDefault());
+  el('searchClear').addEventListener('click', () => {
+    state.filter.q = '';
+    el('searchInput').value = '';
+    el('searchClear').hidden = true;
+    renderGrid();
+    el('searchInput').focus();
+  });
+  el('sortSelect').addEventListener('change', event => {
+    state.filter.sort = event.target.value;
+    renderGrid();
+  });
+  el('resetFilters').addEventListener('click', () => {
+    state.filter = { q: '', category: 'All', sort: 'featured' };
+    el('searchInput').value = '';
+    el('searchClear').hidden = true;
+    el('sortSelect').value = 'featured';
+    renderChips();
+    renderGrid();
+  });
+
+  document.addEventListener('click', event => {
+    const add = event.target.closest('[data-add]');
+    if (add) { addToCart(add.dataset.add); return; }
+    const qty = event.target.closest('[data-qty]');
+    if (qty) { changeQty(qty.dataset.id, Number(qty.dataset.qty)); return; }
+    const remove = event.target.closest('[data-remove]');
+    if (remove) { removeLine(remove.dataset.remove); }
+  });
+
+  el('cartOpen').addEventListener('click', openCart);
+  el('cartClose').addEventListener('click', closeCart);
+  el('scrim').addEventListener('click', closeCart);
+  el('goCheckout').addEventListener('click', () => { closeCart(); });
+
+  el('checkoutForm').addEventListener('submit', placeOrder);
+  el('checkoutForm').addEventListener('blur', event => {
+    if (event.target.matches('input[required]')) validateField(event.target);
+  }, true);
+
+  window.addEventListener('hashchange', route);
+  route();
+}
+
+document.addEventListener('DOMContentLoaded', init);

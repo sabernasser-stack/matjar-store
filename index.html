@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matjar — Everyday Store</title>
+<meta name="description" content="Matjar is a front-end store demo: product grid with search, filters and sort, product pages, a cart and a validated checkout.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314131a'/%3E%3Cpath d='M9 12h14l-1.6 10H10.6z' fill='none' stroke='%23f4c95d' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M12.5 12a3.5 3.5 0 0 1 7 0' fill='none' stroke='%23f4c95d' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#/" aria-label="Matjar, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect width="32" height="32" rx="9"></rect>
+        <path d="M9 12h14l-1.6 10H10.6z"></path>
+        <path d="M12.5 12a3.5 3.5 0 0 1 7 0"></path>
+      </svg>
+      <span>Matjar</span>
+    </a>
+
+    <form class="search" role="search" id="searchForm">
+      <label class="sr-only" for="searchInput">Search products</label>
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path>
+      </svg>
+      <input id="searchInput" type="search" placeholder="Search products" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="search-clear" id="searchClear" hidden>Clear</button>
+    </form>
+
+    <div class="header-actions">
+      <a class="ghost-btn" href="#/orders">Orders</a>
+      <button class="cart-btn" id="cartOpen" aria-haspopup="dialog" aria-controls="cartDrawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 5h2l2.2 9.2a2 2 0 0 0 2 1.6h6.6a2 2 0 0 0 2-1.55L20 8H7"></path>
+          <circle cx="10" cy="19.5" r="1.3"></circle><circle cx="17" cy="19.5" r="1.3"></circle>
+        </svg>
+        <span>Cart</span>
+        <span class="cart-count" id="cartCount" aria-live="polite" aria-atomic="true">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <!-- Catalog -->
+  <section class="view" id="view-catalog" aria-labelledby="catalogTitle">
+    <div class="wrap">
+      <div class="catalog-intro">
+        <div>
+          <h1 id="catalogTitle">Everyday objects, chosen well</h1>
+          <p class="lede">Fourteen small things for the desk, the kitchen and the commute. Filter, sort, open a product, fill a cart.</p>
+        </div>
+        <div class="catalog-tools">
+          <label class="field-inline">
+            <span>Sort by</span>
+            <select id="sortSelect">
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+              <option value="rating">Rating</option>
+              <option value="name">Name A–Z</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="chips" role="group" aria-label="Filter by category" id="categoryChips"></div>
+
+      <p class="result-line" id="resultLine" role="status" aria-live="polite"></p>
+
+      <ul class="product-grid" id="productGrid"></ul>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <h2>Nothing matches that</h2>
+        <p>Try a different word, or clear the filters.</p>
+        <button class="btn btn-primary" type="button" id="resetFilters">Clear filters</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Product detail -->
+  <section class="view" id="view-product" aria-labelledby="productTitle" hidden>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="#/">Store</a><span aria-hidden="true">/</span><span id="crumbCategory">Product</span>
+      </nav>
+      <div class="product-detail" id="productDetail"></div>
+    </div>
+  </section>
+
+  <!-- Cart is a drawer; checkout is a view -->
+  <section class="view" id="view-checkout" aria-labelledby="checkoutTitle" hidden>
+    <div class="wrap narrow">
+      <h1 id="checkoutTitle">Checkout</h1>
+      <div class="checkout-layout">
+        <form class="card form" id="checkoutForm" novalidate>
+          <fieldset>
+            <legend>Contact</legend>
+            <div class="field">
+              <label for="fullName">Full name</label>
+              <input id="fullName" name="fullName" autocomplete="name" required>
+              <p class="error" id="fullName-error" hidden></p>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" required>
+                <p class="error" id="email-error" hidden></p>
+              </div>
+              <div class="field">
+                <label for="phone">Phone</label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel" required>
+                <p class="error" id="phone-error" hidden></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Delivery</legend>
+            <div class="field">
+              <label for="address">Street address</label>
+              <input id="address" name="address" autocomplete="street-address" required>
+              <p class="error" id="address-error" hidden></p>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="city">City</label>
+                <input id="city" name="city" autocomplete="address-level2" required>
+                <p class="error" id="city-error" hidden></p>
+              </div>
+              <div class="field">
+                <label for="postcode">Postal code</label>
+                <input id="postcode" name="postcode" inputmode="numeric" autocomplete="postal-code" required>
+                <p class="error" id="postcode-error" hidden></p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="notes">Delivery note <span class="hint">(optional)</span></label>
+              <textarea id="notes" name="notes" rows="2"></textarea>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Payment</legend>
+            <div class="radio-row">
+              <label class="radio"><input type="radio" name="payment" value="Cash on delivery" checked> Cash on delivery</label>
+              <label class="radio"><input type="radio" name="payment" value="Card on delivery"> Card on delivery</label>
+            </div>
+            <p class="hint">This is a portfolio demo. No payment is taken and no order is shipped.</p>
+          </fieldset>
+
+          <p class="form-error" id="formError" role="alert" hidden></p>
+          <button class="btn btn-primary btn-block" type="submit" id="placeOrder">Place order</button>
+        </form>
+
+        <aside class="card summary" aria-labelledby="summaryTitle">
+          <h2 id="summaryTitle">Order summary</h2>
+          <ul class="summary-items" id="summaryItems"></ul>
+          <dl class="totals" id="summaryTotals"></dl>
+          <a class="link-back" href="#/">Continue shopping</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Confirmation -->
+  <section class="view" id="view-confirm" aria-labelledby="confirmTitle" hidden>
+    <div class="wrap narrow">
+      <div class="card confirm" id="confirmCard"></div>
+    </div>
+  </section>
+
+  <!-- Orders -->
+  <section class="view" id="view-orders" aria-labelledby="ordersTitle" hidden>
+    <div class="wrap narrow">
+      <h1 id="ordersTitle">Your orders</h1>
+      <p class="lede">Saved in this browser only.</p>
+      <div id="ordersList"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>Matjar — a front-end demo by <strong>Eng Saber</strong>. Plain HTML, CSS and JavaScript; no frameworks, no build step.</p>
+    <p class="muted">Cart and orders are stored in your browser with localStorage.</p>
+  </div>
+</footer>
+
+<!-- Cart drawer -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" hidden>
+  <header class="drawer-head">
+    <h2 id="cartTitle">Cart</h2>
+    <button class="icon-btn" type="button" id="cartClose" aria-label="Close cart">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+    </button>
+  </header>
+  <div class="drawer-body" id="cartBody"></div>
+  <footer class="drawer-foot" id="cartFoot" hidden>
+    <dl class="totals" id="cartTotals"></dl>
+    <a class="btn btn-primary btn-block" href="#/checkout" id="goCheckout">Checkout</a>
+  </footer>
+</aside>
+
+<script src="app.js"></script>
+</body>
+</html>
