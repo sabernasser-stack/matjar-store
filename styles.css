@@ -175,7 +175,7 @@ select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .product-grid {
   list-style: none; margin: 0; padding: 0;
   display: grid; gap: 1rem;
-  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
 }
 
 .card {
@@ -363,3 +363,6 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 .site-footer { border-top: 1px solid var(--line); padding-block: 1.6rem; }
 .footer-inner { display: grid; gap: .3rem; font-size: .88rem; }
 .muted { color: var(--ink-2); }
+
+/* [hidden] must win over the component display rules above */
+[hidden] { display: none !important; }

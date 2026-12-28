@@ -1,6 +1,6 @@
 # Matjar — store front demo
 
-A small online store built as a portfolio sample: browse fourteen products, filter and sort them, open a product, fill a cart, check out and get an order number.
+A small online store built as a portfolio sample: browse fifteen products, filter and sort them, open a product, fill a cart, check out and get an order number.
 
 Plain HTML, CSS and JavaScript. No framework, no build step, no external requests: every image is generated inline as SVG, so the whole thing runs offline.
 
