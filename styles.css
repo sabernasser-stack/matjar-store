@@ -175,7 +175,7 @@ select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .product-grid {
   list-style: none; margin: 0; padding: 0;
   display: grid; gap: 1rem;
-  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 }
 
 .card {
@@ -192,16 +192,29 @@ select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 }
 .product-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-.product-body { padding: .85rem .95rem 1rem; display: flex; flex-direction: column; gap: .3rem; flex: 1; }
+.product-body { padding: .85rem .85rem 1rem; display: flex; flex-direction: column; gap: .3rem; flex: 1; }
 .product-cat { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
-.product-name { font-size: .98rem; font-weight: 600; margin: 0; }
+.product-name {
+  font-size: .98rem; font-weight: 600; margin: 0;
+  line-height: 1.22;
+  /* Two lines of room, so the price rows line up across a row of cards. */
+  min-height: calc(2 * 1.22em);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
 .product-name a { text-decoration: none; }
 .product-name a::after { content: ""; position: absolute; inset: 0; }
 .product-card { position: relative; }
-.product-meta { display: flex; align-items: baseline; gap: .5rem; margin-top: auto; padding-top: .5rem; }
+.product-meta {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  column-gap: .35rem; row-gap: .15rem;
+  margin-top: auto; padding-top: .5rem;
+}
+.price-group { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; min-width: 0; }
 .price { font-weight: 680; font-variant-numeric: tabular-nums; }
+.product-meta .price { font-size: .95rem; }
+.product-meta .price-old { font-size: .78rem; }
 .price-old { color: var(--ink-2); font-size: .84rem; text-decoration: line-through; }
-.rating { margin-left: auto; font-size: .8rem; color: var(--ink-2); }
+.rating { margin-left: auto; flex: none; white-space: nowrap; font-size: .8rem; color: var(--ink-2); }
 .stars { color: var(--gold); letter-spacing: .05em; }
 
 .add-btn {
@@ -428,6 +441,4 @@ body {
   .ghost-btn { padding: .45rem .55rem; }
 }
 
-.product-meta { flex-wrap: wrap; row-gap: 2px; }
-.rating { white-space: nowrap; }
 @media (max-width: 460px) { .rating { margin-left: 0; } }

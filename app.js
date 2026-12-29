@@ -274,8 +274,10 @@ function renderGrid() {
         <span class="product-cat">${p.category}</span>
         <h3 class="product-name"><a href="#/product/${p.id}">${p.name}</a></h3>
         <p class="product-meta">
-          <span class="price">${money(p.price)}</span>
-          ${p.oldPrice ? `<span class="price-old">${money(p.oldPrice)}</span>` : ''}
+          <span class="price-group">
+            <span class="price">${money(p.price)}</span>
+            ${p.oldPrice ? `<span class="price-old">${money(p.oldPrice)}</span>` : ''}
+          </span>
           <span class="rating"><span class="stars" aria-hidden="true">★</span> ${p.rating.toFixed(1)}</span>
         </p>
         <button class="add-btn" type="button" data-add="${p.id}">Add to cart</button>
