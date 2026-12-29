@@ -442,3 +442,70 @@ body {
 }
 
 @media (max-width: 460px) { .rating { margin-left: 0; } }
+
+/* ---------- Motion ---------- */
+
+/* Shimmer behind a product photo until it has decoded. */
+.product-media {
+  position: relative;
+  background: linear-gradient(100deg,
+    var(--surface-2) 28%,
+    color-mix(in srgb, var(--surface-2) 55%, var(--surface)) 48%,
+    var(--surface-2) 68%);
+  background-size: 220% 100%;
+  animation: shimmer 1.5s linear infinite;
+}
+.product-media.is-loaded { animation: none; background: var(--surface-2); }
+@keyframes shimmer {
+  from { background-position: 130% 0; }
+  to { background-position: -30% 0; }
+}
+
+/* The little photo that flies into the cart. */
+.fly-ghost {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .45);
+}
+
+.cart-count.bump { animation: bump .3s cubic-bezier(.3, 1.5, .6, 1); }
+@keyframes bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+.store-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.2rem;
+  z-index: 120;
+  transform: translate(-50%, 1.4rem);
+  margin: 0;
+  padding: .55rem .95rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: .85rem;
+  font-weight: 550;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s ease, transform .22s cubic-bezier(.2, .9, .3, 1);
+}
+.store-toast[data-show="true"] { opacity: 1; transform: translate(-50%, 0); }
+
+.scrim { animation: fade-in .2s ease; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+.cart-line output { display: inline-block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .product-media { animation: none; }
+  .cart-count.bump { animation: none; }
+  .scrim { animation: none; }
+  .store-toast { transition: none; }
+}

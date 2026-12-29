@@ -2,13 +2,13 @@
 
 A small online store built as a portfolio sample: browse fifteen products, filter and sort them, open a product, fill a cart, check out and get an order number.
 
-Plain HTML, CSS and JavaScript. No framework, no build step, no external requests: every image is generated inline as SVG, so the whole thing runs offline.
+Plain HTML, CSS and JavaScript. No framework, no build step, no external requests: the fifteen product photos are local files in `img/products/`, so the whole thing runs offline.
 
 **Live:** https://sabernasser-stack.github.io/matjar-store/
 
 ## What it does
 
-- Product grid with live search, category filters and five sort orders
+- Product grid with live search, category filters and five sort orders, real product photography with a loading shimmer
 - Product detail pages with specs and a direct add-to-cart
 - Cart drawer with quantity editing, line removal, subtotal, shipping rule (free over $75) and a running total
 - Checkout form with per-field validation, inline errors and a summary panel
@@ -49,7 +49,7 @@ Accounts, sessions and per-user data live in `localStorage`. Passwords are hashe
 - **Accessible controls**: skip link, visible focus rings, `aria-pressed` on filter chips, `aria-invalid` plus `aria-describedby` on invalid fields, a `role="status"` live region for cart changes, a focus trap and Escape-to-close on the cart dialog
 - **CSS**: custom properties for the palette (with a `prefers-color-scheme` dark variant), CSS Grid for the product layout, flexbox for the header, `aspect-ratio` for media, `clamp()` typography, one breakpoint-free responsive grid using `auto-fill` and `minmax()`
 - **JavaScript**: a single state object persisted to `localStorage`, hash-based routing without a router library, event delegation for cart buttons, a small validation rule table, debounce-free instant filtering with `Set`-based categories
-- **Generated artwork**: inline SVG data URIs built from each product's palette, so there are no binary assets and no network calls
+- **Product photography**: fifteen real photos from Pexels, each downloaded once, cropped to a 4:3 frame and saved as a progressive JPEG under 120 KB, so cards line up and the page stays light. Sources and photographers are listed in `CREDITS.md`
 
 ## Files
 
@@ -59,6 +59,8 @@ styles.css   layout, theme tokens, responsive rules
 app.js       product data, state, rendering, routing, validation
 auth.js      accounts, session, hashing, sign-in / sign-up / forgot / account pages, header menu
 auth.css     the account pages and the header account menu
+img/products one 4:3 photo per product, 15 files, 800 KB in total
+CREDITS.md   where each photo came from and under which licence
 ```
 
 ## Running it

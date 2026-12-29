@@ -9,49 +9,49 @@ const FREE_SHIPPING_AT = 75;
 const PRODUCTS = [
   { id: 'mug-terra', name: 'Terra Stone Mug', category: 'Kitchen', price: 18, oldPrice: 24, rating: 4.6,
     blurb: 'Hand-glazed stoneware mug, 350 ml. Keeps coffee warm a little longer than it should.',
-    specs: { Material: 'Stoneware', Volume: '350 ml', Care: 'Dishwasher safe' }, palette: ['#c9a27a', '#8a5a3b'] },
+    specs: { Material: 'Stoneware', Volume: '350 ml', Care: 'Dishwasher safe' } },
   { id: 'lamp-halo', name: 'Halo Desk Lamp', category: 'Lighting', price: 64, rating: 4.4,
     blurb: 'Warm dimmable light in a slim arm that folds flat. Three brightness steps, USB-C powered.',
-    specs: { Power: 'USB-C, 5 W', Height: '38 cm', Finish: 'Powder-coated steel' }, palette: ['#f0d9a8', '#b4813a'] },
+    specs: { Power: 'USB-C, 5 W', Height: '38 cm', Finish: 'Powder-coated steel' } },
   { id: 'bag-canvas', name: 'Field Canvas Tote', category: 'Bags', price: 39, rating: 4.8,
     blurb: 'Waxed canvas tote with a reinforced base and one inside pocket. Carries a laptop and a market run.',
-    specs: { Material: 'Waxed canvas', Capacity: '18 L', Strap: 'Adjustable webbing' }, palette: ['#8f9c7a', '#4c5540'] },
+    specs: { Material: 'Waxed canvas', Capacity: '18 L', Strap: 'Adjustable webbing' } },
   { id: 'headphones-drift', name: 'Drift Headphones', category: 'Audio', price: 129, oldPrice: 159, rating: 4.5,
     blurb: 'Closed-back over-ear headphones with a flat, honest sound and 30 hours of battery.',
-    specs: { Driver: '40 mm', Battery: '30 h', Weight: '245 g' }, palette: ['#5d6470', '#252a33'] },
+    specs: { Driver: '40 mm', Battery: '30 h', Weight: '245 g' } },
   { id: 'bottle-steel', name: 'Steel Day Bottle', category: 'Kitchen', price: 26, rating: 4.3,
     blurb: 'Double-walled bottle, 600 ml, with a lid that opens one-handed. Cold for 24 hours.',
-    specs: { Material: '18/8 stainless', Volume: '600 ml', Lid: 'Leak-proof' }, palette: ['#9fb6c4', '#3f5a6b'] },
+    specs: { Material: '18/8 stainless', Volume: '600 ml', Lid: 'Leak-proof' } },
   { id: 'notebook-grid', name: 'Grid Notebook A5', category: 'Stationery', price: 12, rating: 4.7,
     blurb: '96 pages of 5 mm grid on cream paper, stitched flat so it opens without a fight.',
-    specs: { Size: 'A5', Pages: '96', Binding: 'Section stitched' }, palette: ['#e8dcc0', '#a68b5b'] },
+    specs: { Size: 'A5', Pages: '96', Binding: 'Section stitched' } },
   { id: 'watch-slate', name: 'Slate Field Watch', category: 'Wearables', price: 149, rating: 4.2,
     blurb: 'Quartz movement, 38 mm brushed case, canvas strap. Water resistant to 50 m.',
-    specs: { Case: '38 mm steel', Movement: 'Quartz', Water: '5 ATM' }, palette: ['#6f7783', '#2b303a'] },
+    specs: { Case: '38 mm steel', Movement: 'Quartz', Water: '5 ATM' } },
   { id: 'tray-oak', name: 'Oak Catch Tray', category: 'Home', price: 32, rating: 4.1,
     blurb: 'Solid oak tray for keys, coins and the small things that wander. 22 cm across.',
-    specs: { Material: 'Solid oak', Width: '22 cm', Finish: 'Hard wax oil' }, palette: ['#d8b98d', '#96663c'] },
+    specs: { Material: 'Solid oak', Width: '22 cm', Finish: 'Hard wax oil' } },
   { id: 'speaker-pebble', name: 'Pebble Speaker', category: 'Audio', price: 89, rating: 4.0,
     blurb: 'A small room speaker with a wide sound and a single dial. Bluetooth 5.3, 12 hour battery.',
-    specs: { Bluetooth: '5.3', Battery: '12 h', Output: '10 W' }, palette: ['#b7b1a6', '#5f5a52'] },
+    specs: { Bluetooth: '5.3', Battery: '12 h', Output: '10 W' } },
   { id: 'keys-organizer', name: 'Brass Key Ring', category: 'Wearables', price: 15, rating: 4.6,
     blurb: 'Solid brass ring with a quick-release clip. Ages into a dull gold with use.',
-    specs: { Material: 'Solid brass', Diameter: '3 cm', Weight: '18 g' }, palette: ['#e0c07a', '#9a7327'] },
+    specs: { Material: 'Solid brass', Diameter: '3 cm', Weight: '18 g' } },
   { id: 'pen-fineliner', name: 'Fineliner Set', category: 'Stationery', price: 9, rating: 4.4,
     blurb: 'Four fineliners, 0.4 mm, water-based ink that does not bleed through thin paper.',
-    specs: { Tip: '0.4 mm', Colours: '4', Ink: 'Water-based' }, palette: ['#c8b6d8', '#6b4f86'] },
+    specs: { Tip: '0.4 mm', Colours: '4', Ink: 'Water-based' } },
   { id: 'cushion-linen', name: 'Linen Cushion', category: 'Home', price: 42, rating: 4.2,
     blurb: 'Washed linen cover, 45 cm, with a feather insert. Gets softer with every wash.',
-    specs: { Size: '45 × 45 cm', Cover: 'Washed linen', Insert: 'Feather' }, palette: ['#d9c9bd', '#8d6f5f'] },
+    specs: { Size: '45 × 45 cm', Cover: 'Washed linen', Insert: 'Feather' } },
   { id: 'charger-puck', name: 'Puck Wireless Charger', category: 'Audio', price: 34, rating: 3.9,
     blurb: '15 W magnetic charging puck with a braided cable. Sits flat, stays put.',
-    specs: { Output: '15 W', Cable: '1.5 m braided', Input: 'USB-C' }, palette: ['#aab3bd', '#3d4650'] },
+    specs: { Output: '15 W', Cable: '1.5 m braided', Input: 'USB-C' } },
   { id: 'backpack-roam', name: 'Roam Daypack', category: 'Bags', price: 78, oldPrice: 95, rating: 4.5,
     blurb: '16 litre daypack with a padded laptop sleeve and a roll top that keeps rain out.',
-    specs: { Volume: '16 L', Laptop: 'Up to 14"', Material: 'Recycled ripstop' }, palette: ['#7d8f99', '#33434d'] },
+    specs: { Volume: '16 L', Laptop: 'Up to 14"', Material: 'Recycled ripstop' } },
   { id: 'candle-cedar', name: 'Cedar Candle', category: 'Home', price: 22, rating: 4.3,
     blurb: 'Soy wax candle with cedar and a little smoke. Burns clean for about 40 hours.',
-    specs: { Wax: 'Soy', Burn: '40 h', Scent: 'Cedar, smoke' }, palette: ['#e6d3b3', '#a87f45'] }
+    specs: { Wax: 'Soy', Burn: '40 h', Scent: 'Cedar, smoke' } }
 ];
 
 const CATEGORIES = ['All', ...new Set(PRODUCTS.map(p => p.category))];
@@ -65,30 +65,12 @@ const state = {
 const el = id => document.getElementById(id);
 const money = n => '$' + n.toFixed(2);
 const findProduct = id => PRODUCTS.find(p => p.id === id);
+const imageFor = p => 'img/products/' + p.id + '.jpg';
 
-/* ---------- Placeholder artwork: inline SVG data URIs, no external files ---------- */
+/* ---------- Product photography ---------- */
 
-function art(p, index) {
-  const [light, dark] = p.palette;
-  const seed = index % 3;
-  const shapes = [
-    `<circle cx="200" cy="150" r="86" fill="${dark}" opacity=".92"/>
-     <rect x="86" y="196" width="228" height="10" rx="5" fill="${light}" opacity=".8"/>`,
-    `<rect x="96" y="70" width="208" height="150" rx="16" fill="${dark}" opacity=".9"/>
-     <rect x="120" y="96" width="86" height="12" rx="6" fill="${light}" opacity=".85"/>
-     <circle cx="268" cy="186" r="26" fill="${light}" opacity=".7"/>`,
-    `<path d="M110 220 L200 60 L290 220 Z" fill="${dark}" opacity=".9"/>
-     <circle cx="200" cy="150" r="34" fill="${light}" opacity=".8"/>`
-  ][seed];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="${light}" stop-opacity=".55"/>
-      <stop offset="1" stop-color="${light}" stop-opacity=".15"/>
-    </linearGradient></defs>
-    <rect width="400" height="300" fill="url(#g)"/>${shapes}
-  </svg>`;
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-}
+/* One local photo per product in img/products/, 4:3 and under 120 KB each.
+   Sources and licences are listed in CREDITS.md. */
 
 /* ---------- Persistence ---------- */
 
@@ -262,13 +244,14 @@ function renderGrid() {
     ? `${list.length} product${list.length === 1 ? '' : 's'}${state.filter.category === 'All' ? '' : ' in ' + state.filter.category}${state.filter.q ? ' matching "' + state.filter.q + '"' : ''}`
     : 'No products match the current filters.';
 
+  el('productGrid').querySelectorAll('img').forEach(img => { if (img.complete) markLoaded(img); });
+
   list.forEach(p => {
-    const index = PRODUCTS.indexOf(p);
     const li = document.createElement('li');
     li.className = 'card product-card';
     li.innerHTML = `
-      <a class="product-media" href="#/product/${p.id}" tabindex="-1" aria-hidden="true">
-        <img src="${art(p, index)}" alt="" width="400" height="300" loading="lazy">
+      <a class="product-media" href="#/product/${p.id}" tabindex="-1">
+        <img src="${imageFor(p)}" alt="${p.name}" width="900" height="675" loading="lazy" decoding="async">
       </a>
       <div class="product-body">
         <span class="product-cat">${p.category}</span>
@@ -295,11 +278,10 @@ function renderProduct(id) {
     host.innerHTML = `<div class="empty-state"><h2>That product is not here</h2><p><a href="#/">Back to the store</a></p></div>`;
     return;
   }
-  const index = PRODUCTS.indexOf(p);
   el('crumbCategory').textContent = p.category;
   const specs = Object.entries(p.specs).map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`).join('');
   host.innerHTML = `
-    <div class="detail-media"><img src="${art(p, index)}" alt="${p.name} placeholder artwork" width="400" height="300"></div>
+    <div class="detail-media"><img src="${imageFor(p)}" alt="${p.name} photo" width="900" height="675"></div>
     <div>
       <h1 id="productTitle">${p.name}</h1>
       <p class="product-cat">${p.category}</p>
@@ -345,8 +327,9 @@ function renderCart() {
     const p = findProduct(line.id);
     const row = document.createElement('div');
     row.className = 'cart-line';
+    row.dataset.line = p.id;
     row.innerHTML = `
-      <div class="cart-thumb"><img src="${art(p, PRODUCTS.indexOf(p))}" alt="" width="62" height="62"></div>
+      <div class="cart-thumb"><img src="${imageFor(p)}" alt="" width="62" height="62" loading="lazy"></div>
       <div>
         <p class="cart-name">${p.name}</p>
         <p class="cart-unit">${money(p.price)} each</p>
@@ -374,13 +357,16 @@ function totalsMarkup() {
     <div class="grand"><dt>Total</dt><dd>${money(total())}</dd></div>`;
 }
 
-function addToCart(id, qty = 1) {
+function addToCart(id, qty = 1, source) {
   const line = state.cart.find(l => l.id === id);
   if (line) line.qty = Math.min(99, line.qty + qty);
   else state.cart.push({ id, qty });
   save();
   renderCartBadge();
   renderCart();
+  bumpCartBadge();
+  flyToCart(source);
+  showToast(findProduct(id).name + ' added to cart');
   announce(`${findProduct(id).name} added to cart. ${cartCount()} items in cart.`);
 }
 
@@ -392,14 +378,79 @@ function changeQty(id, delta) {
   save();
   renderCartBadge();
   renderCart();
+  const output = document.querySelector('.cart-line[data-line="' + id + '"] output');
+  if (output && !reduceMotion()) {
+    output.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }],
+      { duration: 220, easing: 'ease-out' });
+  }
 }
 
 function removeLine(id) {
+  const name = findProduct(id) ? findProduct(id).name : 'Item';
   state.cart = state.cart.filter(l => l.id !== id);
   save();
   renderCartBadge();
   renderCart();
+  bumpCartBadge();
+  showToast(name + ' removed');
   announce('Item removed from cart.');
+}
+
+/* ---------- Motion and feedback ---------- */
+
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function bumpCartBadge() {
+  const badge = el('cartCount');
+  if (!badge) return;
+  badge.classList.remove('bump');
+  void badge.offsetWidth;
+  badge.classList.add('bump');
+}
+
+function flyToCart(source) {
+  if (reduceMotion() || !source) return;
+  const target = el('cartOpen').getBoundingClientRect();
+  const start = source.getBoundingClientRect();
+  if (!start.width || !target.width) return;
+  const ghost = source.cloneNode();
+  ghost.className = 'fly-ghost';
+  ghost.style.left = start.left + 'px';
+  ghost.style.top = start.top + 'px';
+  ghost.style.width = start.width + 'px';
+  ghost.style.height = start.height + 'px';
+  document.body.appendChild(ghost);
+  const dx = target.left + target.width / 2 - (start.left + start.width / 2);
+  const dy = target.top + target.height / 2 - (start.top + start.height / 2);
+  const scale = Math.max(0.1, Math.min(0.28, target.width / start.width));
+  const flight = ghost.animate([
+    { transform: 'translate(0, 0) scale(1)', opacity: 0.95 },
+    { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + scale + ')', opacity: 0.2 }
+  ], { duration: 340, easing: 'cubic-bezier(.4, .05, .75, 1)' });
+  flight.onfinish = () => ghost.remove();
+  flight.oncancel = () => ghost.remove();
+  setTimeout(() => ghost.remove(), 600);
+}
+
+function showToast(message) {
+  let host = el('storeToast');
+  if (!host) {
+    host = document.createElement('p');
+    host.id = 'storeToast';
+    host.className = 'store-toast';
+    host.setAttribute('role', 'status');
+    host.setAttribute('aria-live', 'polite');
+    document.body.appendChild(host);
+  }
+  host.textContent = message;
+  host.dataset.show = 'true';
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => { host.dataset.show = 'false'; }, 2200);
+}
+
+function markLoaded(img) {
+  const media = img.closest('.product-media');
+  if (media) media.classList.add('is-loaded');
 }
 
 /* ---------- Live region ---------- */
@@ -684,9 +735,17 @@ async function init() {
     renderGrid();
   });
 
+  document.addEventListener('load', event => {
+    if (event.target.tagName === 'IMG') markLoaded(event.target);
+  }, true);
+
   document.addEventListener('click', event => {
     const add = event.target.closest('[data-add]');
-    if (add) { addToCart(add.dataset.add); return; }
+    if (add) {
+      const host = add.closest('.product-card, .product-detail');
+      addToCart(add.dataset.add, 1, host ? host.querySelector('img') : null);
+      return;
+    }
     const qty = event.target.closest('[data-qty]');
     if (qty) { changeQty(qty.dataset.id, Number(qty.dataset.qty)); return; }
     const remove = event.target.closest('[data-remove]');
