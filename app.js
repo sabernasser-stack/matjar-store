@@ -1,7 +1,8 @@
 /* Matjar — store front demo
    Plain JavaScript: state in localStorage, hash routing, no dependencies. */
 
-const STORAGE_KEY = 'matjar.v1';
+const STORAGE_BASE = 'matjar.v1';
+const storageKey = () => Auth.dataKey(STORAGE_BASE);
 const SHIPPING_FLAT = 6.5;
 const FREE_SHIPPING_AT = 75;
 
@@ -92,8 +93,11 @@ function art(p, index) {
 /* ---------- Persistence ---------- */
 
 function load() {
+  state.cart = [];
+  state.orders = [];
+  seedIfNew();
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    const saved = JSON.parse(localStorage.getItem(storageKey()) || '{}');
     if (Array.isArray(saved.cart)) state.cart = saved.cart.filter(l => findProduct(l.id));
     if (Array.isArray(saved.orders)) state.orders = saved.orders;
   } catch (err) {
@@ -102,7 +106,108 @@ function load() {
 }
 
 function save() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ cart: state.cart, orders: state.orders }));
+  localStorage.setItem(storageKey(), JSON.stringify({ cart: state.cart, orders: state.orders }));
+}
+
+/* ---------- Demo history for the seeded accounts ---------- */
+
+function seededRandom(seed) {
+  let h = 2166136261;
+  const text = String(seed);
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  };
+}
+
+const SEED_ADDRESSES = [
+  { street: '12 El Geish Street', city: 'Beni Suef', postcode: '62511' },
+  { street: '48 Road 9, Maadi', city: 'Cairo', postcode: '11742' },
+  { street: '7 Sidi Gaber Street', city: 'Alexandria', postcode: '21311' },
+  { street: '3 El Nasr Street', city: 'Al Fayyum', postcode: '63511' },
+  { street: '22 El Haram Street', city: 'Giza', postcode: '12556' },
+  { street: '15 El Gomhoria Street', city: 'Mansoura', postcode: '35511' }
+];
+
+function seedOrdersFor(account) {
+  const rand = seededRandom(account.id);
+  const index = Math.max(0, Auth.demoAccounts().findIndex(u => u.id === account.id));
+  const address = SEED_ADDRESSES[index % SEED_ADDRESSES.length];
+  const count = 3 + Math.floor(rand() * 3);
+  const orders = [];
+  for (let i = 0; i < count; i++) {
+    const daysBack = 3 + Math.floor(rand() * 150);
+    const placedAt = new Date(Date.now() - daysBack * 86400000 - Math.floor(rand() * 8) * 3600000);
+    const items = [];
+    const lineCount = 1 + Math.floor(rand() * 2);
+    for (let j = 0; j < lineCount; j++) {
+      const product = PRODUCTS[Math.floor(rand() * PRODUCTS.length)];
+      if (items.some(line => line.id === product.id)) continue;
+      items.push({ id: product.id, name: product.name, price: product.price, qty: 1 + Math.floor(rand() * 2) });
+    }
+    const sub = items.reduce((sum, line) => sum + line.price * line.qty, 0);
+    const ship = sub >= FREE_SHIPPING_AT ? 0 : SHIPPING_FLAT;
+    orders.push({
+      number: 'MJ-' + placedAt.getFullYear() + '-' + String(1000 + index * 10 + i + 1),
+      placedAt: placedAt.toISOString(),
+      customer: {
+        name: account.name, email: account.email,
+        phone: '+20 10 ' + String(10000000 + Math.floor(rand() * 89999999)).slice(0, 8),
+        address: address.street, city: address.city, postcode: address.postcode,
+        notes: '', payment: rand() > 0.5 ? 'Cash on delivery' : 'Card on delivery'
+      },
+      items: items, subtotal: sub, shipping: ship, total: sub + ship
+    });
+  }
+  orders.sort((a, b) => b.placedAt.localeCompare(a.placedAt));
+  return orders;
+}
+
+function seedIfNew() {
+  const account = Auth.current();
+  if (!account || account.id.indexOf('demo-') !== 0) return;
+  const key = storageKey();
+  if (localStorage.getItem(key)) return;
+  try {
+    localStorage.setItem(key, JSON.stringify({ cart: [], orders: seedOrdersFor(account) }));
+  } catch (err) {
+    console.warn('Could not seed the demo history', err);
+  }
+}
+
+/* A visitor who filled a cart before signing in keeps it afterwards. */
+function adoptGuestCart() {
+  if (!Auth.isSignedIn()) return;
+  try {
+    const guest = JSON.parse(localStorage.getItem(STORAGE_BASE) || '{}');
+    if (!guest || !Array.isArray(guest.cart) || !guest.cart.length) return;
+    const key = storageKey();
+    const mine = JSON.parse(localStorage.getItem(key) || '{}');
+    const cart = Array.isArray(mine.cart) ? mine.cart : [];
+    guest.cart.forEach(line => {
+      const match = cart.find(l => l.id === line.id);
+      if (match) match.qty = Math.min(99, match.qty + line.qty);
+      else cart.push({ id: line.id, qty: line.qty });
+    });
+    mine.cart = cart;
+    localStorage.setItem(key, JSON.stringify(mine));
+    guest.cart = [];
+    localStorage.setItem(STORAGE_BASE, JSON.stringify(guest));
+  } catch (err) {
+    console.warn('Could not move the guest cart over', err);
+  }
+}
+
+/* ---------- Greeting ---------- */
+
+function renderGreeting() {
+  const box = el('greeting');
+  if (!box) return;
+  const hello = Auth.greeting();
+  box.hidden = !hello;
+  box.textContent = hello ? hello + '.' : '';
 }
 
 /* ---------- Money helpers ---------- */
@@ -374,6 +479,11 @@ function validateField(input) {
 }
 
 function renderCheckout() {
+  const account = Auth.current();
+  if (account) {
+    if (!el('fullName').value) el('fullName').value = account.name;
+    if (!el('email').value) el('email').value = account.email;
+  }
   const list = el('summaryItems');
   if (state.cart.length === 0) {
     list.innerHTML = `<li><span>Your cart is empty.</span></li>`;
@@ -387,6 +497,16 @@ function renderCheckout() {
     return `<li><span>${p.name} <span class="q">× ${line.qty}</span></span><span>${money(p.price * line.qty)}</span></li>`;
   }).join('');
   el('summaryTotals').innerHTML = totalsMarkup();
+}
+
+function nextOrderNumber() {
+  const year = new Date().getFullYear();
+  const highest = state.orders.reduce((max, o) => {
+    const parts = String(o.number || '').split('-');
+    const n = Number(parts[parts.length - 1]);
+    return Number.isFinite(n) && n > max ? n : max;
+  }, 1000);
+  return 'MJ-' + year + '-' + (highest + 1);
 }
 
 function placeOrder(event) {
@@ -414,7 +534,7 @@ function placeOrder(event) {
 
   const data = new FormData(form);
   const order = {
-    number: 'MJ-' + new Date().getFullYear() + '-' + String(1000 + state.orders.length + 1),
+    number: nextOrderNumber(),
     placedAt: new Date().toISOString(),
     customer: {
       name: data.get('fullName').trim(),
@@ -475,7 +595,7 @@ function renderConfirm(number) {
 function renderOrders() {
   const host = el('ordersList');
   if (state.orders.length === 0) {
-    host.innerHTML = `<div class="empty-state"><h2>No orders yet</h2><p>Place an order and it will show up here.</p><a class="btn btn-primary" href="#/">Go to the store</a></div>`;
+    host.innerHTML = `<div class="empty-state"><h2>No orders yet</h2><p>Pick something from the store, check out, and the order will show up here with its number.</p><a class="btn btn-primary" href="#/">Go to the store</a></div>`;
     return;
   }
   host.innerHTML = state.orders.map(o => `
@@ -495,13 +615,14 @@ function renderOrders() {
 const VIEWS = ['catalog', 'product', 'checkout', 'confirm', 'orders'];
 
 function route() {
+  if (Auth.handleRoute(location.hash)) return;
   const hash = location.hash.replace(/^#\/?/, '');
   const [name, param] = hash.split('/');
   let view = 'catalog';
   if (name === 'product' && param) { view = 'product'; renderProduct(param); }
-  else if (name === 'checkout') { view = 'checkout'; renderCheckout(); }
-  else if (name === 'confirm') { view = 'confirm'; renderConfirm(param); }
-  else if (name === 'orders') { view = 'orders'; renderOrders(); }
+  else if (name === 'checkout') { if (!Auth.guard('#/checkout')) return; view = 'checkout'; renderCheckout(); }
+  else if (name === 'confirm') { if (!Auth.guard('#/confirm/' + (param || ''))) return; view = 'confirm'; renderConfirm(param); }
+  else if (name === 'orders') { if (!Auth.guard('#/orders')) return; view = 'orders'; renderOrders(); }
 
   VIEWS.forEach(v => { el('view-' + v).hidden = v !== view; });
   if (name !== 'checkout' && view !== 'checkout') el('placeOrder') && (el('placeOrder').disabled = false);
@@ -517,8 +638,19 @@ function route() {
 
 /* ---------- Wire up ---------- */
 
-function init() {
+async function init() {
+  await Auth.ready;
+  Auth.mount();
+  Auth.onChange(() => {
+    adoptGuestCart();
+    load();
+    renderCartBadge();
+    renderCart();
+    renderGreeting();
+    route();
+  });
   load();
+  renderGreeting();
   renderChips();
   renderGrid();
   renderCartBadge();

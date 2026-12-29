@@ -7,6 +7,7 @@
 <meta name="description" content="Matjar is a front-end store demo: product grid with search, filters and sort, product pages, a cart and a validated checkout.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314131a'/%3E%3Cpath d='M9 12h14l-1.6 10H10.6z' fill='none' stroke='%23f4c95d' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M12.5 12a3.5 3.5 0 0 1 7 0' fill='none' stroke='%23f4c95d' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="auth.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -32,6 +33,7 @@
     </form>
 
     <div class="header-actions">
+      <div class="auth-slot" data-auth-slot></div>
       <a class="ghost-btn" href="#/orders">Orders</a>
       <button class="cart-btn" id="cartOpen" aria-haspopup="dialog" aria-controls="cartDrawer" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -45,13 +47,14 @@
   </div>
 </header>
 
-<main id="main" tabindex="-1">
+<main id="main" tabindex="-1" data-app-root>
 
   <!-- Catalog -->
   <section class="view" id="view-catalog" aria-labelledby="catalogTitle">
     <div class="wrap">
       <div class="catalog-intro">
         <div>
+          <p class="greeting" id="greeting" hidden></p>
           <h1 id="catalogTitle">Everyday objects, chosen well</h1>
           <p class="lede">Fifteen small things for the desk, the kitchen and the commute. Filter, sort, open a product, fill a cart.</p>
         </div>
@@ -179,11 +182,13 @@
   <section class="view" id="view-orders" aria-labelledby="ordersTitle" hidden>
     <div class="wrap narrow">
       <h1 id="ordersTitle">Your orders</h1>
-      <p class="lede">Saved in this browser only.</p>
+      <p class="lede" id="ordersLede">Saved in this browser, on this account.</p>
       <div id="ordersList"></div>
     </div>
   </section>
 </main>
+
+<section class="auth-page" id="authView" hidden></section>
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
@@ -208,6 +213,7 @@
   </footer>
 </aside>
 
+<script src="auth.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

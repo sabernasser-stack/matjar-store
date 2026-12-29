@@ -366,3 +366,67 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 
 /* [hidden] must win over the component display rules above */
 [hidden] { display: none !important; }
+/* ---------- Account greeting ---------- */
+
+.greeting {
+  margin: 0 0 .3rem;
+  font-size: .84rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--accent);
+}
+
+/* ---------- Polish ---------- */
+
+body {
+  background-image:
+    radial-gradient(900px 420px at 10% -8%, color-mix(in srgb, var(--accent-soft) 75%, transparent), transparent 70%),
+    radial-gradient(760px 380px at 100% 0%, color-mix(in srgb, var(--gold) 12%, transparent), transparent 65%);
+  background-attachment: fixed;
+}
+
+.product-media { overflow: hidden; }
+.product-media img { transition: transform .45s cubic-bezier(.2, .7, .3, 1); }
+.product-card, .card, .order-card, .summary {
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 2px 4px rgba(20, 19, 26, .07), 0 20px 36px -22px rgba(20, 19, 26, .4);
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+}
+.product-card:hover .product-media img { transform: scale(1.04); }
+
+.btn, .add-btn, .chip, .cart-btn, .ghost-btn, .icon-btn, .search-clear,
+.acct-signin, .acct-btn, .link-back {
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease,
+              box-shadow .16s ease, transform .12s ease;
+}
+.btn:active, .add-btn:active, .cart-btn:active, .chip:active { transform: translateY(1px); }
+.btn-primary { box-shadow: 0 1px 2px rgba(20, 19, 26, .12); }
+.btn-primary:hover { box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
+
+.price, .cart-line-total, .totals dd { font-variant-numeric: tabular-nums; }
+
+.view { animation: view-in .26s ease both; }
+@keyframes view-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view { animation: none; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+
+/* Header on small screens: brand and actions on one row, search under them. */
+@media (max-width: 640px) {
+  .header-inner { gap: 8px; }
+  .brand { order: 1; }
+  .header-actions { order: 2; margin-left: auto; gap: 6px; }
+  .search { order: 3; flex-basis: 100%; }
+  .ghost-btn { padding: .45rem .55rem; }
+}
+
+.rating { white-space: nowrap; }
+.product-meta { row-gap: 2px; }

@@ -15,6 +15,34 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no external request
 - Order confirmation with an order number, plus an order history page
 - Cart and orders persist in `localStorage`, so a reload keeps them
 
+## Accounts
+
+The site has a real account layer, built in the same plain HTML, CSS and JavaScript:
+
+- **Sign in** with email and password, show/hide password, remember me, inline field errors and a clear message for wrong credentials
+- **Create an account** with a name, email, password strength hint, confirmation and a terms checkbox; it signs the new user straight in
+- **Forgot password** that always answers "if that address exists we sent a link", because this is a demo with no mail server
+- **Account settings** to change the display name and password, and to sign out
+- **A header that follows the session**: "Sign in" when signed out, the user's initials, name and a menu when signed in
+- **Protected checkout and order history: a signed-out visitor who opens either is sent to sign in and then straight back to where they were**
+
+Six accounts are seeded so the site can be opened and used straight away. Every one of them has its own history; the credentials are also listed on the sign-in page:
+
+| Name | Email | Password |
+| --- | --- | --- |
+| Nour Adel | nour@matjar.app | nour1234 |
+| Hana Fathy | hana@matjar.app | hana1234 |
+| Omar Selim | omar@matjar.app | omar1234 |
+| Yara Kamal | yara@matjar.app | yara1234 |
+| Tarek Mostafa | tarek@matjar.app | tarek1234 |
+| Salma Nabil | salma@matjar.app | salma1234 |
+
+Each account keeps its own data: the store keeps each shopper's cart and orders apart, the booking app keeps each client's bookings apart, and the dashboard keeps one shared set of orders but shows them by account on its Users page.
+
+### Honest about the security
+
+Accounts, sessions and per-user data live in `localStorage`. Passwords are hashed with SHA-256 through the browser's SubtleCrypto and never stored in clear, but this is a front-end demo: anyone with access to the browser can read or change everything in it, and there is no server, no real reset email and no protection against someone editing the store by hand. Do not use it for real accounts.
+
 ## Techniques
 
 - **Semantic HTML**: `header`, `nav`, `main`, `section`, `article`, `fieldset`, `legend`, `dl` for totals
@@ -29,6 +57,8 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no external request
 index.html   markup for the catalog, product, checkout, confirmation and orders views
 styles.css   layout, theme tokens, responsive rules
 app.js       product data, state, rendering, routing, validation
+auth.js      accounts, session, hashing, sign-in / sign-up / forgot / account pages, header menu
+auth.css     the account pages and the header account menu
 ```
 
 ## Running it
@@ -40,5 +70,7 @@ python3 -m http.server 8000
 ```
 
 Then visit http://localhost:8000.
+
+The demo accounts and their orders are seeded in the browser the first time each account is opened; clearing site data resets everything.
 
 > Portfolio sample by **Eng Saber**. Not a real shop: no payments are taken and no orders ship.
