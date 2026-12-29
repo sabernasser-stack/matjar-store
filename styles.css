@@ -428,5 +428,6 @@ body {
   .ghost-btn { padding: .45rem .55rem; }
 }
 
+.product-meta { flex-wrap: wrap; row-gap: 2px; }
 .rating { white-space: nowrap; }
-.product-meta { row-gap: 2px; }
+@media (max-width: 460px) { .rating { margin-left: 0; } }
